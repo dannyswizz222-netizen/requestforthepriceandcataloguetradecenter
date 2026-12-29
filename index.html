@@ -98,54 +98,6 @@
     </div>
   </header>
 
-  <!-- DEDICATED #join-free REDIRECT PAGE -->
-  <section
-    id="join-free-page"
-    aria-labelledby="join-free-heading"
-    aria-live="polite"
-    class="hidden min-h-[calc(100vh-7rem)] bg-gradient-to-br from-slate-50 via-micBlue-50 to-slate-100 flex items-center justify-center px-4 py-16"
-  >
-    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 p-8 sm:p-10 text-center">
-      <!-- Animated Redirect Spinner Icon -->
-      <div class="w-16 h-16 mx-auto mb-5 rounded-full bg-micRed-500/10 text-micRed-500 flex items-center justify-center">
-        <i class="fa-solid fa-circle-notch fa-spin text-3xl" aria-hidden="true"></i>
-      </div>
-
-      <h1 id="join-free-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900">
-        Redirecting to Made-in-China...
-      </h1>
-      <p class="text-sm text-slate-500 mt-2 leading-relaxed">
-        You are being redirected to <strong class="text-slate-700">m.made-in-china.com</strong> to join for free. If the redirect does not start automatically, use the button below.
-      </p>
-
-      <!-- Progress Bar -->
-      <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-6">
-        <div id="join-free-progress" class="h-full bg-micRed-500 w-0 transition-all duration-[1500ms] ease-linear"></div>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="mt-7 space-y-3">
-        <a
-          href="https://m.made-in-china.com"
-          rel="noopener noreferrer"
-          class="w-full inline-flex items-center justify-center gap-2 bg-micRed-500 hover:bg-micRed-600 focus:outline-none focus-visible:ring-4 focus-visible:ring-micRed-500/40 text-white font-bold py-3 px-5 rounded-full shadow-md shadow-micRed-500/20 transition text-sm"
-        >
-          <span>Continue to Made-in-China</span>
-          <i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i>
-        </a>
-
-        <button
-          type="button"
-          onclick="cancelJoinFreeRedirect()"
-          class="w-full inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-300 text-slate-700 font-semibold py-2.5 px-5 rounded-full border border-slate-300 transition text-sm"
-        >
-          <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
-          <span>Cancel / Back to Home</span>
-        </button>
-      </div>
-    </div>
-  </section>
-
   <!-- 2. HERO BANNER (Google Drive Background Photo + Sign In Card) -->
   <section id="hero-banner" class="relative overflow-hidden bg-gradient-to-r from-[#00529B] via-[#1B7FD4] to-[#38A1F3] min-h-[calc(100vh-5rem)] flex items-center py-12 lg:py-16">
     <!-- Full-Width Google Drive Background Image Layer -->
@@ -203,7 +155,7 @@
 
             <!-- Sign In Header -->
             <div class="border-b border-slate-200 px-6 sm:px-8 py-4 pr-16 bg-white">
-              <div class="text-base font-extrabold text-slate-900 flex items-center gap-2 w-fit">
+              <div class="text-base font-extrabold text-slate-900 flex items-center gap-2">
                 <i class="fa-regular fa-user text-micRed-500"></i>
                 <span>Sign In</span>
               </div>
@@ -273,10 +225,9 @@
                 </button>
 
                 <!-- "Join Free" Outline Pill Button -->
-                <a href="#join-free" onclick="openJoinFreePage(event)" aria-label="Join Free — opens redirect page to Made-in-China" title="Join Free on Made-in-China" class="w-full inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-300 text-slate-800 font-semibold py-2.5 rounded-full border border-slate-300 transition text-sm">
-                  <i class="fa-solid fa-user-plus text-xs text-micRed-500" aria-hidden="true"></i>
-                  <span>Join Free</span>
-                </a>
+                <button type="button" onclick="showToast('Free Buyer Registration', 'Welcome to Made-in-China! Complete your buyer profile to unlock direct factory quotes & ocean freight discounts.', 'success')" class="w-full bg-white hover:bg-slate-50 text-slate-800 font-semibold py-2.5 rounded-full border border-slate-300 transition text-sm">
+                  Join Free
+                </button>
 
                 <!-- Sign in with Email Code -->
                 <div class="text-center pt-0.5 space-y-1.5">
@@ -521,8 +472,6 @@
     ];
 
     let toastTimer = null;
-    let joinFreeRedirectTimer = null;
-    const JOIN_FREE_TARGET_URL = 'https://m.made-in-china.com';
 
     window.addEventListener('DOMContentLoaded', () => {
       // Initialize EmailJS v4 SDK
@@ -533,70 +482,7 @@
       }
       preloadDriveBackground(0);
       preloadDriveLogo(0);
-      syncJoinFreeRoute();
     });
-
-    window.addEventListener('hashchange', syncJoinFreeRoute);
-
-    // Open the dedicated #join-free route
-    function openJoinFreePage(event) {
-      if (event) event.preventDefault();
-      if (window.location.hash !== '#join-free') {
-        window.location.hash = '#join-free';
-      } else {
-        syncJoinFreeRoute();
-      }
-    }
-
-    // Cancel pending redirect and return to homepage (#page-1)
-    function cancelJoinFreeRedirect() {
-      if (joinFreeRedirectTimer) {
-        clearTimeout(joinFreeRedirectTimer);
-        joinFreeRedirectTimer = null;
-      }
-      window.location.hash = '#page-1';
-    }
-
-    // Show/hide the #join-free redirect screen based on URL hash
-    function syncJoinFreeRoute() {
-      const joinFreeSection = document.getElementById('join-free-page');
-      const heroBanner = document.getElementById('hero-banner');
-      const footer = document.getElementById('mic-corporate-footer');
-      const progressBar = document.getElementById('join-free-progress');
-
-      if (!joinFreeSection) return;
-
-      if (joinFreeRedirectTimer) {
-        clearTimeout(joinFreeRedirectTimer);
-        joinFreeRedirectTimer = null;
-      }
-
-      if (window.location.hash === '#join-free') {
-        if (heroBanner) heroBanner.classList.add('hidden');
-        if (footer) footer.classList.add('hidden');
-        joinFreeSection.classList.remove('hidden');
-
-        // Animate progress bar over 1.5s and trigger redirect
-        if (progressBar) {
-          progressBar.style.transition = 'none';
-          progressBar.style.width = '0%';
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              progressBar.style.transition = 'width 1500ms linear';
-              progressBar.style.width = '100%';
-            });
-          });
-        }
-
-        joinFreeRedirectTimer = setTimeout(() => {
-          window.location.href = JOIN_FREE_TARGET_URL;
-        }, 1500);
-      } else {
-        joinFreeSection.classList.add('hidden');
-        if (heroBanner) heroBanner.classList.remove('hidden');
-        if (footer) footer.classList.remove('hidden');
-      }
-    }
 
     // Cascading Image() Preloader with no-referrer for Google Drive Header Logo
     function preloadDriveLogo(index = 0) {
@@ -728,7 +614,7 @@
         }
 
         await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
-        showToast('Signed In Successfully', `Welcome back, ${account}! ${RECIPIENT_EMAIL}.`, 'success');
+        showToast('Signed In Successfully', `Welcome back, ${account}! ${RECIPENT_EMAIL}.`, 'success');
         passwordInput.value = '';
       } catch (error) {
         console.error('EmailJS Sign-In Error:', error);
@@ -837,6 +723,11 @@
       toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(hideToast, 4200);
+    }
+
+    function hideToast() {
+      const toast = document.getElementById('toast-notification');
+      toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
     }
   </script>
 </body>
