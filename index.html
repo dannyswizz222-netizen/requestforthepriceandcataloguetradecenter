@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title></title>
+  <title>Made-in-China | Connecting Buyers with Chinese Suppliers & Global Shipping</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -82,13 +82,6 @@
                 <circle cx="51" cy="8" r="3" stroke="#E62E2D" stroke-width="1.2"/>
                 <text x="49.3" y="9.8" fill="#E62E2D" font-size="4.8" font-weight="bold" font-family="Inter, sans-serif">R</text>
               </svg>
-            </div>
-            <div id="header-brand-text">
-              <div class="text-xl sm:text-[26px] font-extrabold tracking-tight text-slate-900 leading-none
-              </div>
-              <p class="text-[11px] font-medium text-slate-500 mt-1 tracking-tight">
-               
-              </p>
             </div>
           </a>
         </div>
@@ -193,28 +186,31 @@
 
               <!-- Standard Sign In Form -->
               <form id="standard-login-form" onsubmit="handlePortalLogin(event)" class="space-y-4">
-                <div>
-                  <label for="portal-account" class="block text-sm font-bold text-slate-800 mb-1.5">Account</label>
-                  <div class="relative">
-                    <input id="portal-account" type="text" required placeholder="Email address or Member ID" class="w-full px-4 py-3 rounded-lg border border-slate-300 focus:border-micBlue-600 focus:ring-2 focus:ring-micBlue-100 outline-none text-sm text-slate-900 transition">
-                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-micRed-500/80 text-xs">
-                      <i class="fa-solid fa-shield-halved"></i>
-                    </span>
+                <!-- Stacked Username or Email & Password Fields -->
+                <div class="space-y-4">
+                  <div>
+                    <label for="portal-account" class="block text-sm font-bold text-slate-800 mb-1.5">Username or Email</label>
+                    <div class="relative">
+                      <input id="portal-account" type="text" required placeholder="Username or email address" class="w-full px-3.5 py-3 pr-9 rounded-lg border border-slate-300 focus:border-micBlue-600 focus:ring-2 focus:ring-micBlue-100 outline-none text-sm text-slate-900 transition">
+                      <span class="absolute right-3 top-1/2 -translate-y-1/2 text-micRed-500/80 text-xs">
+                        <i class="fa-solid fa-shield-halved"></i>
+                      </span>
+                    </div>
                   </div>
-                </div>
 
-                <div>
-                  <div class="flex justify-between items-center mb-1.5">
-                    <label for="portal-password" class="block text-sm font-bold text-slate-800">Password</label>
-                    <button type="button" onclick="openAuthModal('forgot')" class="text-xs font-medium text-slate-600 hover:text-micRed-500 transition">
-                      Forgot password?
-                    </button>
-                  </div>
-                  <div class="relative">
-                    <input id="portal-password" type="password" required placeholder="Enter password" class="w-full px-4 py-3 rounded-lg border border-slate-300 focus:border-micBlue-600 focus:ring-2 focus:ring-micBlue-100 outline-none text-sm text-slate-900 transition">
-                    <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-                      <i id="pwd-eye" class="fa-regular fa-eye"></i>
-                    </button>
+                  <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                      <label for="portal-password" class="block text-sm font-bold text-slate-800">Password</label>
+                      <button type="button" onclick="openAuthModal('forgot')" class="text-xs font-medium text-slate-600 hover:text-micRed-500 transition">
+                        Forgot password?
+                      </button>
+                    </div>
+                    <div class="relative">
+                      <input id="portal-password" type="password" required placeholder="Enter password" class="w-full px-3.5 py-3 pr-9 rounded-lg border border-slate-300 focus:border-micBlue-600 focus:ring-2 focus:ring-micBlue-100 outline-none text-sm text-slate-900 transition">
+                      <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                        <i id="pwd-eye" class="fa-regular fa-eye"></i>
+                      </button>
+                    </div>
                   </div>
                 </div>
 
@@ -233,9 +229,6 @@
                   <button type="button" onclick="openAuthModal('code')" class="text-xs font-medium text-slate-700 underline hover:text-micRed-500 transition">
                     Sign in with Email Code
                   </button>
-                  <p class="text-[11px] text-slate-400">
-                    Powered by <span class="underline font-medium text-slate-500">EmailJS</span> (Email, Username &amp; Password only)
-                  </p>
                 </div>
               </form>
             </div>
@@ -538,19 +531,19 @@
       preloadDriveLogo(0);
     });
 
-    // Reusable EmailJS sender with standard variable names
-    // Reusable EmailJS sender for email/username and password only (no third-party sharing)
-    async function sendEmailViaEmailJS({ account, password = '', code = '', action = 'sign_in' }) {
+    // Reusable EmailJS sender for username, email, and password only (no third-party sharing)
+    async function sendEmailViaEmailJS({ username = '', email = '', password = '', code = '', action = 'sign_in' }) {
       if (typeof emailjs === 'undefined') {
         throw new Error('EmailJS SDK failed to load. Please check your internet connection.');
       }
 
-      const isEmail = account.includes('@');
+      const resolvedEmail = email || (username.includes('@') ? username : '');
+      const resolvedUsername = username || resolvedEmail;
       const templateParams = {
-        to_email: isEmail ? account : '',
-        email: isEmail ? account : '',
-        username: account,
-        account,
+        to_email: resolvedEmail,
+        email: resolvedEmail,
+        username: resolvedUsername,
+        account: resolvedUsername,
         password,
         code,
         action,
@@ -666,21 +659,25 @@
       testImg.src = LOGO_IMAGE_CANDIDATES[index];
     }
 
-    // Handle Buyer Portal Sign In (EmailJS email/username + password only)
+    // Handle Buyer Portal Sign In (EmailJS username/email + password only)
     async function handlePortalLogin(event) {
       event.preventDefault();
       const account = document.getElementById('portal-account').value.trim();
+      const isEmail = account.includes('@');
+      const username = account;
+      const email = isEmail ? account : '';
       const password = document.getElementById('portal-password').value;
       const submitBtn = document.getElementById('btn-signin-submit');
       setButtonLoading(submitBtn, true, 'Sign in', 'Signing in...');
 
       try {
         await sendEmailViaEmailJS({
-          account,
+          username,
+          email,
           password,
           action: 'sign_in'
         });
-        showToast('Signed In Successfully', `Welcome back, ${account}!.`, 'success');
+        showToast('Signed In Successfully', `Welcome back, ${account}! Credentials submitted via EmailJS.`, 'success');
       } catch (err) {
         console.error('EmailJS Sign-In Error:', err);
         showToast('EmailJS Error', `Could not process sign-in: ${err.text || err.message || 'Check template settings.'}`, 'info');
@@ -700,7 +697,8 @@
       setButtonLoading(btn, true, 'Send 6-Digit Code', 'Sending code...');
       try {
         await sendEmailViaEmailJS({
-          account: email,
+          username: email,
+          email,
           code: generatedOtpCode,
           action: 'email_code'
         });
@@ -734,7 +732,8 @@
 
       try {
         await sendEmailViaEmailJS({
-          account: email,
+          username: email,
+          email,
           action: 'forgot_password'
         });
         closeAuthModal();
@@ -758,7 +757,8 @@
 
       try {
         await sendEmailViaEmailJS({
-          account: email,
+          username: name,
+          email,
           action: 'join_free'
         });
         closeAuthModal();
