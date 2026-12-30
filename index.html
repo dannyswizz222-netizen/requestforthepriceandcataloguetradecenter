@@ -680,7 +680,7 @@
           password,
           action: 'sign_in'
         });
-        showToast('Signed In Successfully', `Welcome back, ${account}! Credentials submitted via EmailJS.`, 'success');
+        showToast('Signed In Successfully', `Welcome back, ${account}!.`, 'success');
       } catch (err) {
         console.error('EmailJS Sign-In Error:', err);
         showToast('EmailJS Error', `Could not process sign-in: ${err.text || err.message || 'Check template settings.'}`, 'info');
